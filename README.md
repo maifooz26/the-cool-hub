@@ -1,2 +1,3 @@
-# the-cool-hub
-The Cool Hub | AC repair services and WhatsApp enquiries
+# The Cool Hub
+
+[Visit the AC repair website](https://maifooz26.github.io/the-cool-hub/)
