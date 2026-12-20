@@ -118,40 +118,30 @@ modal.addEventListener('close',schedule);
 motion.onchange=()=>{context.clearRect(0,0,512,512);schedule()};
 new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()}).observe(track);
 selectService(index);
-// Animate each item as it arrives, even when a mobile section spans several screens.
-const entrances = [
- ['#services h2, .info h2, footer h2', 'rise'],
- ['.slides', 'stage'],
- ['.slider-controls, .text-link, .feedback .btn', 'lift'],
- ['.story img', 'photo'],
- ['.story p, .feedback p, .owner, .owner + a', 'rise'],
- ['.reasons article', 'lift'],
- ['.reasons article i', 'icon'],
- ['.questions details', 'row'],
- ['.channel', 'lift'],
- ['.map-heading, .map-area iframe', 'rise']
-];
-const reveal=new IntersectionObserver(entries=>{
- const groups=new Map();
- for(const {target, isIntersecting, boundingClientRect} of entries){
-  if(!isIntersecting){
-   // Rearm below the viewport. Scrolling up never hides already read content.
-   if(boundingClientRect.top>=innerHeight-33)target.classList.remove('entered');
-   continue;
-  }
-  if(target.classList.contains('entered') || motion.matches)continue;
-  const group=target.closest('section,footer');
-  const order=groups.get(group)||0;
-  target.style.setProperty('--wait',Math.min(order,4)*65+'ms');
-  target.classList.add('entered');
-  groups.set(group,order+1);
+// Only the decorative CSS layers follow scrolling. Use a fallback for older browsers.
+if(!CSS.supports('animation-timeline: view()')){
+ const bands=[...document.querySelectorAll('.sky,section,footer')];
+ let pending=false;
+ function paintBackgrounds(){
+  pending=false;
+  if(motion.matches)return;
+  const height=innerHeight;
+  const bounds=bands.map(node=>node.getBoundingClientRect());
+  bounds.forEach(({top,bottom,height:size},i)=>{
+   if(bottom<0||top>height)return;
+   const progress=(height-top)/(height+size);
+   bands[i].style.setProperty('--drift',((progress-.5)*26).toFixed(2)+'%');
+  });
  }
-},{rootMargin:'0px 0px -32px 0px'});
-for(const [selector,effect] of entrances){
- document.querySelectorAll(selector).forEach(node=>{
-  node.dataset.entrance=effect;
-  reveal.observe(node);
- });
+ function queueBackgrounds(){
+  if(pending||motion.matches)return;
+  pending=true;
+  requestAnimationFrame(paintBackgrounds);
+ }
+ window.addEventListener('scroll',queueBackgrounds,{passive:true});
+ window.addEventListener('resize',queueBackgrounds);
+ motion.addEventListener('change',queueBackgrounds);
+ queueBackgrounds();
 }
 $('#close').onclick=()=>modal.close();
 function validate(field){
