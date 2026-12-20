@@ -264,57 +264,84 @@ section.wrap{width:100%;padding-inline:max(6.5%, 50% - 640px)}
 /* Separate scroll planes share the section timeline, leaving all controls in normal flow. */
 .sky,section,footer{
  position:relative;isolation:isolate;
- --mist:#e9f6ff;--sky:#f8fbff;--light:#95e7fa80;--peak:#5c9ada;
- background:linear-gradient(170deg,var(--sky),var(--mist))
+ --glow:#67dafa50;--shade:#8eafff40;
+ background:linear-gradient(165deg,#fbfdff,#eff8ff)
 }
 .sky,#reviews,footer{
- --sky:#020e25;--mist:#094379;--light:#15d6ff8a;--peak:#031432
+ --glow:#00d6ff6b;--shade:#366bff52;
+ background:linear-gradient(115deg,#031229 8%,#07295a 72%,#053766)
 }
-#about{--sky:#edf4ff;--mist:#dceeff;--light:#78f4e766;--peak:#437ed0}
-#why{--sky:#fafdff;--mist:#ecf7ff;--light:#a4d8ff70}
-#reviews,footer,#about{background:linear-gradient(160deg,var(--sky),var(--mist))}
-#reviews{--mist:#103d76}
-#faq{--sky:#f1f8ff;--mist:#fbfdff;--light:#c3bff955}
-footer{--mist:#052245}
-.horizon{
- position:absolute;inset:0;pointer-events:none;z-index:-1;overflow:hidden;
- background:radial-gradient(ellipse 68% 90% at 71% 87%,var(--light),transparent 80%)
+#about{background:linear-gradient(115deg,#eaf6ff,#f6fbff);--glow:#80e9e84a}
+#why,#faq{background:#fff;--glow:#92e5fc48;--shade:#a1baff33}
+#reviews{background:linear-gradient(115deg,#051a39,#06345d)}
+footer{background:#061d40;--glow:#00c2ff38;--shade:#236aea29}
+.parallax{
+ position:absolute;inset:0;pointer-events:none;z-index:-1;overflow:hidden
 }
-.horizon:before{
- content:"";position:absolute;inset:-22%;
- background:radial-gradient(ellipse 36% 28% at 27% 70%,var(--light),transparent),
-            radial-gradient(ellipse 26% 18% at 78% 67%,#ffffff50,transparent)
+.parallax>div{
+ position:absolute;inset:0;transform-origin:center;
+ --start:-12%;--end:31%;--zoom:1.06;
+ background:radial-gradient(ellipse 43% 49% at 75% 50%,var(--glow),transparent)
 }
-.horizon svg{
- position:absolute;bottom:-1px;left:-15%;width:130%;height:min(47%,22vw);overflow:visible;
- color:var(--peak);opacity:.19;transform-origin:50% 100%;
- --start: -12%;--end:31%;--zoom:1.06;
+.parallax>div:nth-child(2){
+ --start:-4%;--end:17%;--zoom:1.19;
+ background:radial-gradient(ellipse 38% 39% at 20% 60%,var(--shade),transparent)
 }
-.horizon svg:nth-child(2){--start:-4%;--end:17%;--zoom:1.19;opacity:.22}
-.horizon svg:nth-child(3){--start:23%;--end:-1%;--zoom:1.38;opacity:.29}
-.horizon svg:nth-child(4){--start:44%;--end:-9%;--zoom:1.65;opacity:.4}
-.sky .horizon svg{height:48%}
-.sky .horizon:after,#reviews .horizon:after,footer .horizon:after{
- content:"";position:absolute;inset:0;
- background:linear-gradient(95deg,#02132a9e 0%,#03163296 32%,transparent 66%)
+.parallax>div:nth-child(3){
+ --start:23%;--end:-1%;--zoom:1.38;
+ background:radial-gradient(ellipse 32% 30% at 66% 64%,var(--shade),transparent)
 }
-.sky .horizon svg:first-child,#reviews .horizon svg:first-child,footer .horizon svg:first-child{
- color:#a4edff;opacity:.28
+.parallax>div:nth-child(4){
+ --start:44%;--end:-9%;--zoom:1.65;
+ background:radial-gradient(ellipse 32% 31% at 32% 68%,var(--glow),transparent)
 }
-.sky .horizon svg:nth-child(2){color:#367ec3;opacity:.5}
-.sky .horizon svg:nth-child(3),#reviews .horizon svg:nth-child(3){opacity:.62}
-.sky .horizon svg:last-child,#reviews .horizon svg:last-child,footer .horizon svg:last-child{opacity:.94}
-.sky .waves{opacity:.09}
-#reviews .horizon svg{height:72%}
-#about .horizon,#why .horizon,#faq .horizon{opacity:.52}
-footer .horizon svg{height:70%}
-@media(max-width:760px){
- .horizon svg{height:min(42%,52vw)}
- .sky .horizon svg{height:42%}
- #reviews .horizon svg{height:44%}
- .horizon:before{opacity:.7}
- .sky .horizon:after,#reviews .horizon:after,footer .horizon:after{
-  background:linear-gradient(180deg,#04163355 0%,#04163377 48%,transparent 83%)
+.sky .parallax,#reviews .parallax,footer .parallax{
+ mask-image:linear-gradient(100deg,transparent 5%,#0004 33%,black 68%)
+}
+@media(max-width:850px){
+ .sky .parallax{mask-image:linear-gradient(transparent,black 62%)}
+}
+.sky .waves{opacity:.12}
+/* Technical details stay in the margins of the decorative background. */
+#services,#reviews,#faq{
+ --drawing:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20xmlns%3Axlink%3D%22http%3A%2F%2Fwww.w3.org%2F1999%2Fxlink%22%20viewBox%3D%22-200%20-200%20400%20400%22%3E%3Cdefs%3E%3Cpath%20id%3D%22blade%22%20d%3D%22M-12%20-23%20C-29%20-60%20-19%20-109%2014%20-135%20Q20%20-140%2029%20-138%20A141%20141%200%200%201%2097%20-102%20Q104%20-95%2093%20-91%20C51%20-79%2030%20-54%2019%20-18%22%2F%3E%3C%2Fdefs%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%231881c8%22%20stroke-width%3D%221.4%22%3E%3Ccircle%20r%3D%22167%22%2F%3E%3Ccircle%20r%3D%22159%22%2F%3E%3Ccircle%20r%3D%22148%22%2F%3E%3Ccircle%20r%3D%2225%22%2F%3E%3Ccircle%20r%3D%2216%22%2F%3E%3Ccircle%20r%3D%226%22%2F%3E%3Ccircle%20r%3D%22178%22%20stroke-dasharray%3D%221%206.77%22%20stroke-width%3D%226%22%2F%3E%3Cuse%20xlink%3Ahref%3D%22%23blade%22%20transform%3D%22rotate(0)%22%2F%3E%3Cuse%20xlink%3Ahref%3D%22%23blade%22%20transform%3D%22rotate(72)%22%2F%3E%3Cuse%20xlink%3Ahref%3D%22%23blade%22%20transform%3D%22rotate(144)%22%2F%3E%3Cuse%20xlink%3Ahref%3D%22%23blade%22%20transform%3D%22rotate(216)%22%2F%3E%3Cuse%20xlink%3Ahref%3D%22%23blade%22%20transform%3D%22rotate(288)%22%2F%3E%3Cpath%20d%3D%22M-196%200h55M141%200h55M0%20-196v55M0%20141v55%22%20stroke-dasharray%3D%2213%204%202%204%22%2F%3E%3Ccircle%20r%3D%22121%22%20stroke-width%3D%22.7%22%20stroke-dasharray%3D%223%205%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+ --turn:48deg
+}
+#about,#why,footer{
+ --drawing:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20xmlns%3Axlink%3D%22http%3A%2F%2Fwww.w3.org%2F1999%2Fxlink%22%20viewBox%3D%22-200%20-200%20400%20400%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%231881c8%22%20stroke-width%3D%221.5%22%3E%3Crect%20x%3D%22-140%22%20y%3D%22-116%22%20width%3D%22280%22%20height%3D%22232%22%20rx%3D%224%22%2F%3E%3Cpath%20stroke-width%3D%22.7%22%20d%3D%22M-124%20-115v230M-116%20-115v230M-108%20-115v230M-100%20-115v230M-92%20-115v230M-84%20-115v230M-76%20-115v230M-68%20-115v230M-60%20-115v230M-52%20-115v230M-44%20-115v230M-36%20-115v230M-28%20-115v230M-20%20-115v230M-12%20-115v230M-4%20-115v230M4%20-115v230M12%20-115v230M20%20-115v230M28%20-115v230M36%20-115v230M44%20-115v230M52%20-115v230M60%20-115v230M68%20-115v230M76%20-115v230M84%20-115v230M92%20-115v230M100%20-115v230M108%20-115v230M116%20-115v230M124%20-115v230%22%2F%3E%3Cpath%20id%3D%22tube%22%20stroke-width%3D%229%22%20d%3D%22M-206%20-96H145a16%2016%200%200%201%200%2032H-145a16%2016%200%200%200%200%2032H145a16%2016%200%200%201%200%2032H-145a16%2016%200%200%200%200%2032H145a16%2016%200%200%201%200%2032H-145a16%2016%200%200%200%200%2032H206%22%2F%3E%3Cuse%20xlink%3Ahref%3D%22%23tube%22%20stroke%3D%22%23fff%22%20stroke-width%3D%226%22%2F%3E%3Cpath%20d%3D%22M-150%20-130v-28m300%200v28m-300%20-18h300M-146%20-152l-8%208m308%20-8l-8%208%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+ --turn:0deg
+}
+.parallax:after{
+ content:"";position:absolute;top:50%;right:-4vw;
+ width:clamp(220px,25vw,440px);aspect-ratio:1;translate:0 -50%;
+ background:var(--drawing) center/contain no-repeat;
+ opacity:.16;mask-image:linear-gradient(90deg,transparent,#000 56%)
+}
+.sky .parallax:after{display:none}
+#about .parallax:after,#why .parallax:after{
+ left:-7vw;right:auto;rotate:-22deg;
+ mask-image:linear-gradient(270deg,transparent,#000 68%)
+}
+#about .parallax:after{top:25%}
+#why .parallax:after{top:80%}
+#reviews .parallax:after,footer .parallax:after{filter:brightness(2.2);opacity:.29}
+footer .parallax:after{top:15%;rotate:18deg}
+@media(max-width:850px){
+ .parallax:after{width:160px;right:-64px;opacity:.11}
+ #about .parallax:after,#why .parallax:after{left:-75px}
+ #services .parallax:after,#faq .parallax:after{top:22%}
+ #reviews .parallax:after,footer .parallax:after{opacity:.18}
+}
+@keyframes schematic{
+ from{transform:translateY(18%) rotate(0deg)}
+ to{transform:translateY(-18%) rotate(var(--turn))}
+}
+@media(prefers-reduced-motion:no-preference){
+ .parallax:after{
+  transform:translateY(calc((.5 - var(--progress,.5)) * 36%)) rotate(calc(var(--progress,.5) * var(--turn)))
+ }
+ @supports (animation-timeline:view()){
+  .parallax:after{animation:schematic linear both;animation-timeline:--band}
  }
 }
 @keyframes travel{
@@ -327,14 +354,13 @@ footer .horizon svg{height:70%}
  .reasons article:hover{transform:translateY(-4px)}
  .questions summary:after{transition:rotate .3s ease}
  .questions details[open] summary:after{content:'+';rotate:135deg}
- .horizon:before{--start:22%;--end:-12%;--zoom:1.32}
- .horizon svg,.horizon:before{
+ .parallax>div{
   transform:translateY(calc(var(--start) + (var(--end) - var(--start)) * var(--progress,.5)))
             scale(calc(1 + (var(--zoom) - 1) * var(--progress,.5)))
  }
  @supports (animation-timeline:view()){
   .sky,section,footer{view-timeline:--band block}
-  .horizon svg,.horizon:before{
+  .parallax>div{
    animation:travel linear both;
    animation-timeline:--band
   }
