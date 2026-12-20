@@ -256,10 +256,55 @@ dialog{max-height:92vh;max-height:92dvh;overscroll-behavior:contain}
  .info h2{font-size:clamp(28px,7vw,36px)}
 }
 @media(prefers-reduced-motion:no-preference){
- .info.enter .story>*,.info.enter .feedback>*,.info.enter>h2,.info.enter article,.info.enter .questions,.map-area.enter,.questions details[open] p{animation:arrive .52s ease-out backwards}
- .info.enter .story>div,.info.enter .feedback a,.info.enter article:nth-child(2),.info.enter .questions{animation-delay:.1s}
- .info.enter article:nth-child(3){animation-delay:.2s}
+ .questions details[open] p{animation:arrive .32s ease-out backwards}
+ [data-entrance].entered{
+  animation:glide-in .78s cubic-bezier(.16,.8,.23,1) var(--wait,0ms) backwards
+ }
+ [data-entrance]:focus-within{opacity:1!important;translate:none!important;scale:none!important}
+ [data-entrance="stage"]{--lift:36px;--zoom:.94}
+ [data-entrance="lift"]{--lift:30px;--zoom:.965}
+ [data-entrance="row"]{--lift:14px;--slide:-12px}
+ [data-entrance="icon"]{--lift:8px;--zoom:.65;--turn:-20deg}
+ .story img.entered{animation-name:unveil;animation-duration:1s}
+ .reasons article{transition:transform .35s ease}
+ .reasons article:hover{transform:translateY(-4px)}
+ .questions summary:after{transition:rotate .3s ease}
+ .questions details[open] summary:after{content:'+';rotate:135deg}
+ #reviews{position:relative;isolation:isolate;overflow:clip}
+ #reviews:before{
+  content:"";position:absolute;inset:-70% -15%;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse 36% 43% at 48% 64%,#06cafa38,transparent)
+ }
+ @supports (animation-timeline:view()){
+  .sky{view-timeline:--hero block}
+  .sky .copy,.sky .demo{
+   animation:hero-depth linear both;animation-timeline:--hero;
+   animation-range:exit 0% exit 100%
+  }
+  .sky .copy{--drift:clamp(24px,7vh,64px)}
+  .sky .demo{--drift:clamp(12px,3vh,32px)}
+  .sky #model{animation:arrive .74s ease-out .12s backwards}
+  #reviews{view-timeline:--feedback block}
+  #reviews:before{animation:cool-light linear both;animation-timeline:--feedback}
+  .story img{view-timeline:--photo block}
+  .story img.entered:not(:focus-within){
+   animation:unveil 1s cubic-bezier(.16,.8,.23,1) var(--wait,0ms) backwards,
+             photo-depth linear both;
+   animation-timeline:auto,--photo
+  }
+ }
 }
+@keyframes glide-in{
+ from{opacity:0;translate:var(--slide,0px) var(--lift,22px);scale:var(--zoom,1);rotate:var(--turn,0deg)}
+ to{opacity:1;translate:0 0;scale:1;rotate:0deg}
+}
+@keyframes unveil{
+ from{opacity:.2;clip-path:inset(7% 14% 7% 0 round 28px);scale:.96}
+ to{opacity:1;clip-path:inset(0 round 24px);scale:1}
+}
+@keyframes hero-depth{from{translate:0 0}to{translate:0 var(--drift)}}
+@keyframes photo-depth{from{translate:0 10px}to{translate:0 -10px}}
+@keyframes cool-light{from{translate:-32% 0}to{translate:32% 0}}
 @keyframes arrive{
  from{opacity:0;transform:translateY(15px)}
  to{opacity:1;transform:translateY(0)}
@@ -277,16 +322,14 @@ dialog{max-height:92vh;max-height:92dvh;overscroll-behavior:contain}
  to{opacity:1;transform:none}
 }
 @media(prefers-reduced-motion:no-preference){
- header,.copy h1,.copy p,.demo,.remote,nav.open,
- #services.enter h2,#services.enter .slides,#services.enter .slider-controls,
- footer.enter .wrap>div:first-child,footer.enter .channel{
+ header,.copy h1,.copy p,.demo,.remote,nav.open{
   animation:arrive .58s cubic-bezier(.2,.72,.25,1) backwards
  }
  .brand img{animation:logo-turn .75s cubic-bezier(.2,.72,.25,1);transition:transform .4s}
  .brand:hover img{transform:rotate(-12deg)}
- .copy h1,#services.enter .slides,footer.enter .channel:first-child{animation-delay:.1s}
+ .copy h1{animation-delay:.1s}
  .demo{animation-delay:.16s}
- .copy p,#services.enter .slider-controls,footer.enter .channel:last-child{animation-delay:.22s}
+ .copy p{animation-delay:.22s}
  .remote{animation-delay:.32s}
  .waves{transform-origin:center bottom;animation:air-current 8s ease-in-out infinite alternate}
  dialog[open]{animation:open-form .24s ease-out}

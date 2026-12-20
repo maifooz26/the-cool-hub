@@ -118,15 +118,41 @@ modal.addEventListener('close',schedule);
 motion.onchange=()=>{context.clearRect(0,0,512,512);schedule()};
 new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()}).observe(track);
 selectService(index);
-// Reveal each section once, without hiding content while scripts load.
+// Animate each item as it arrives, even when a mobile section spans several screens.
+const entrances = [
+ ['#services h2, .info h2, footer h2', 'rise'],
+ ['.slides', 'stage'],
+ ['.slider-controls, .text-link, .feedback .btn', 'lift'],
+ ['.story img', 'photo'],
+ ['.story p, .feedback p, .owner, .owner + a', 'rise'],
+ ['.reasons article', 'lift'],
+ ['.reasons article i', 'icon'],
+ ['.questions details', 'row'],
+ ['.channel', 'lift'],
+ ['.map-heading, .map-area iframe', 'rise']
+];
 const reveal=new IntersectionObserver(entries=>{
- for(const entry of entries){
-  if(!entry.isIntersecting)continue;
-  entry.target.classList.add('enter');
-  reveal.unobserve(entry.target)
+ const groups=new Map();
+ for(const {target, isIntersecting, boundingClientRect} of entries){
+  if(!isIntersecting){
+   // Rearm below the viewport. Scrolling up never hides already read content.
+   if(boundingClientRect.top>=innerHeight-33)target.classList.remove('entered');
+   continue;
+  }
+  if(target.classList.contains('entered') || motion.matches)continue;
+  const group=target.closest('section,footer');
+  const order=groups.get(group)||0;
+  target.style.setProperty('--wait',Math.min(order,4)*65+'ms');
+  target.classList.add('entered');
+  groups.set(group,order+1);
  }
-});
-document.querySelectorAll('section,footer,.map-area').forEach(section=>reveal.observe(section));
+},{rootMargin:'0px 0px -32px 0px'});
+for(const [selector,effect] of entrances){
+ document.querySelectorAll(selector).forEach(node=>{
+  node.dataset.entrance=effect;
+  reveal.observe(node);
+ });
+}
 $('#close').onclick=()=>modal.close();
 function validate(field){
  const value=field.value.trim();
