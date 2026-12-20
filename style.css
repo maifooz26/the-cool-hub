@@ -307,11 +307,35 @@ section.wrap{width:100%;padding-inline:max(6.5%, 50% - 640px)}
 }
 footer{--base:linear-gradient(118deg,#030e22,#062c4e)}
 footer:after{opacity:.22;background-size:100% 62%,auto,auto}
-#services:before,#why:before{
- background:radial-gradient(circle,#377cc014 1px,transparent 1.2px) center / 21px 21px,var(--base)
+/* A low arc of light passes across the edge of each section, behind its content. */
+@keyframes breeze{
+ from{transform:translateX(-76%) scaleY(.65);opacity:0}
+ 24%{opacity:.8}
+ 50%{transform:translateX(0) scaleY(1);opacity:1}
+ 82%{opacity:.8}
+ to{transform:translateX(76%) scaleY(.65);opacity:0}
 }
 @keyframes drift-light{from{transform:translateX(-13%)}to{transform:translateX(13%)}}
 @media(prefers-reduced-motion:no-preference){
+ .sky,section,#about,#reviews,footer{
+  background:var(--base);
+  --glow:#43cafa46;--crest:#26adf484
+ }
+ #services,#why{
+  background:radial-gradient(circle,#377cc014 1px,transparent 1.2px) center / 21px 21px,var(--base)
+ }
+ .sky,#reviews,footer{--glow:#0ddfff56;--crest:#80faffaa}
+ .sky:before,section:before,footer:before{
+  width:118vw;top:auto;height:clamp(80px,14vw,185px);
+  transform-origin:bottom;transform:translateX(calc(var(--drift,0%) * 5.85));
+  background:
+   radial-gradient(ellipse 52% 122% at 50% 154%,transparent 74%,var(--crest) 74.6%,transparent 75.3%),
+   radial-gradient(ellipse 52% 128% at 50% 154%,transparent 75%,var(--glow) 75.6%,transparent 76.3%),
+   radial-gradient(ellipse 47% 83% at 50% 110%,var(--glow),transparent);
+  mask-image:linear-gradient(90deg,transparent 12%,black 42% 58%,transparent 88%)
+ }
+ #about:before,#faq:before,footer:before{top:0;bottom:auto;scale:1 -1;transform-origin:center}
+ #reviews:before{height:80px}
  .questions details[open] p{animation:arrive .32s ease-out backwards}
  .reasons article{transition:transform .35s ease}
  .reasons article:hover{transform:translateY(-4px)}
@@ -319,6 +343,11 @@ footer:after{opacity:.22;background-size:100% 62%,auto,auto}
  .questions details[open] summary:after{content:'+';rotate:135deg}
  .sky:after,section:after,footer:after{transform:translateX(var(--drift,0%))}
  @supports (animation-timeline:view()){
+  .sky,section,footer{view-timeline:--band block}
+  .sky:before,section:before,footer:before{
+   animation:breeze linear both;animation-timeline:--band
+  }
+  #services:before,#why:before,footer:before{animation-direction:reverse}
   .sky:after,section:after,footer:after{
    animation:drift-light linear both;
    animation-timeline:view()
