@@ -118,9 +118,48 @@ modal.addEventListener('close',schedule);
 motion.onchange=()=>{context.clearRect(0,0,512,512);schedule()};
 new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()}).observe(track);
 selectService(index);
-// Only the decorative CSS layers follow scrolling. Use a fallback for older browsers.
+// Build a continuous ridge with smaller variations at each subdivision.
+function mountainPath(profile,seed){
+ let d='M0 '+profile[0];
+ function trace(x,y,end,height,roughness){
+  if(end-x<=3){d+='L'+end+' '+Math.round(height);return}
+  seed=(1664525*seed+1013904223)>>>0;
+  const m=(x+end)/2;
+  const h=(y+height)/2+(seed/4294967296-.5)*roughness;
+  trace(x,y,m,h,roughness*.58);
+  trace(m,h,end,height,roughness*.58);
+ }
+ for(let i=1;i<profile.length;i++)trace((i-1)*192,profile[i-1],i*192,profile[i],68);
+ return d+'V450H0Z';
+}
+function buildHorizon(band,index){
+ const scene=document.createElement('div');
+ scene.className='horizon';
+ scene.setAttribute('aria-hidden','true');
+ const profiles=[
+  [88,48,113,69,142,93,29,118,77],
+  [92,128,76,166,191,146,128,59,134],
+  [102,184,196,238,223,207,158,137,118],
+  [136,201,266,288,312,254,236,163,101]
+ ];
+ profiles.forEach((profile,i)=>{
+  const ridge=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  ridge.setAttribute('viewBox','0 0 1536 360');
+  ridge.setAttribute('preserveAspectRatio','none');
+  const id='mist-'+index+'-'+i;
+  const outline=mountainPath(index%2?profile.reverse():profile,935+i*376+index*457);
+  ridge.innerHTML='<defs><linearGradient id="'+id+'" x2="0" y2="1">'+
+   '<stop stop-color="currentColor"/><stop offset=".78" stop-color="currentColor" stop-opacity=".24"/></linearGradient></defs>'+
+   '<path d="'+outline+'" fill="url(#'+id+')"/>';
+  scene.append(ridge);
+ });
+ band.prepend(scene);
+}
+const bands=[...document.querySelectorAll('.sky,section,footer')];
+bands.forEach(buildHorizon);
+
+// Older browsers use the same normalised position as CSS view timelines.
 if(!CSS.supports('animation-timeline: view()')){
- const bands=[...document.querySelectorAll('.sky,section,footer')];
  let pending=false;
  function paintBackgrounds(){
   pending=false;
@@ -130,7 +169,7 @@ if(!CSS.supports('animation-timeline: view()')){
   bounds.forEach(({top,bottom,height:size},i)=>{
    if(bottom<0||top>height)return;
    const progress=(height-top)/(height+size);
-   bands[i].style.setProperty('--drift',((progress-.5)*26).toFixed(2)+'%');
+   bands[i].style.setProperty('--progress',progress.toFixed(4));
   });
  }
  function queueBackgrounds(){

@@ -261,98 +261,83 @@ dialog{max-height:92vh;max-height:92dvh;overscroll-behavior:contain}
 section.wrap{width:100%;padding-inline:max(6.5%, 50% - 640px)}
 @media(max-width:1080px){section.wrap{padding-inline:4.5%}}
 @media(max-width:760px){#services{padding-inline:0}}
+/* Separate scroll planes share the section timeline, leaving all controls in normal flow. */
 .sky,section,footer{
  position:relative;isolation:isolate;
- --current:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1560 320' preserveAspectRatio='none'%3E%3Cpath fill='none' stroke='%2354cfff' stroke-width='1' d='M0 168 C340 270 470 -32 768 110 S1230 345 1560 52 M0 173 C340 278 470 -22 768 114 S1230 335 1560 59 M0 178 C340 286 470 -12 768 118 S1230 325 1560 66 M0 183 C340 294 470 -2 768 122 S1230 315 1560 73 M0 188 C340 302 470 8 768 126 S1230 305 1560 80 M0 193 C340 310 470 18 768 130 S1230 295 1560 87 M0 198 C340 318 470 28 768 134 S1230 285 1560 94 M0 203 C340 326 470 38 768 138 S1230 275 1560 101 M0 208 C340 334 470 48 768 142 S1230 265 1560 108 M0 213 C340 342 470 58 768 146 S1230 255 1560 115 M0 218 C340 350 470 68 768 150 S1230 245 1560 122 M0 223 C340 358 470 78 768 154 S1230 235 1560 129 M0 228 C340 366 470 88 768 158 S1230 225 1560 136 M0 233 C340 374 470 98 768 162 S1230 215 1560 143 M0 238 C340 382 470 108 768 166 S1230 205 1560 150 M0 243 C340 390 470 118 768 170 S1230 195 1560 157 M0 248 C340 398 470 128 768 174 S1230 185 1560 164'/%3E%3C/svg%3E");
- --base:linear-gradient(115deg,#f4f9ff,#fff 48%,#edfaff);
- --aura:radial-gradient(ellipse 30% 78% at 22% 32%,#90dcff69,transparent),
-        radial-gradient(ellipse 32% 80% at 78% 80%,#b7b8ff55,transparent);
+ --mist:#e9f6ff;--sky:#f8fbff;--light:#95e7fa80;--peak:#5c9ada;
+ background:linear-gradient(170deg,var(--sky),var(--mist))
 }
-.sky:before,section:before,footer:before,.sky:after,section:after,footer:after{
- content:"";position:absolute;pointer-events:none;z-index:-2;
- top:0;bottom:0;left:50%;width:100vw;translate:-50% 0;
- background:var(--base)
+.sky,#reviews,footer{
+ --sky:#020e25;--mist:#094379;--light:#15d6ff8a;--peak:#031432
 }
-.sky:after,section:after,footer:after{
- z-index:-1;width:140vw;background:var(--aura)
+#about{--sky:#edf4ff;--mist:#dceeff;--light:#78f4e766;--peak:#437ed0}
+#why{--sky:#fafdff;--mist:#ecf7ff;--light:#a4d8ff70}
+#reviews,footer,#about{background:linear-gradient(160deg,var(--sky),var(--mist))}
+#reviews{--mist:#103d76}
+#faq{--sky:#f1f8ff;--mist:#fbfdff;--light:#c3bff955}
+footer{--mist:#052245}
+.horizon{
+ position:absolute;inset:0;pointer-events:none;z-index:-1;overflow:hidden;
+ background:radial-gradient(ellipse 68% 90% at 71% 87%,var(--light),transparent 80%)
 }
-.sky{
- --base:linear-gradient(118deg,#020e25 4%,#082658 61%,#053664);
- --aura:radial-gradient(ellipse 27% 70% at 70% 50%,#00c4ea8c,transparent),
-        radial-gradient(ellipse 29% 60% at 58% 94%,#4e5efc70,transparent),
-        radial-gradient(ellipse 22% 46% at 32% 115%,#007ba988,transparent)
+.horizon:before{
+ content:"";position:absolute;inset:-22%;
+ background:radial-gradient(ellipse 36% 28% at 27% 70%,var(--light),transparent),
+            radial-gradient(ellipse 26% 18% at 78% 67%,#ffffff50,transparent)
 }
-#services{
- --base:linear-gradient(180deg,#e1f4ff,#f7fbff 28%,#f6fbff);
- --aura:radial-gradient(ellipse 31% 70% at 30% 48%,#72e5ff63,transparent),
-        radial-gradient(ellipse 30% 62% at 72% 52%,#98aaff63,transparent)
+.horizon svg{
+ position:absolute;bottom:-1px;left:-15%;width:130%;height:min(47%,22vw);overflow:visible;
+ color:var(--peak);opacity:.19;transform-origin:50% 100%;
+ --start: -12%;--end:31%;--zoom:1.06;
 }
-#about{
- --base:linear-gradient(130deg,#deecff,#e7faff 57%,#f4f7ff);
- --aura:radial-gradient(ellipse 30% 75% at 32% 44%,#30abff75,transparent),
-        radial-gradient(ellipse 26% 80% at 81% 80%,#7eeed960,transparent)
+.horizon svg:nth-child(2){--start:-4%;--end:17%;--zoom:1.19;opacity:.22}
+.horizon svg:nth-child(3){--start:23%;--end:-1%;--zoom:1.38;opacity:.29}
+.horizon svg:nth-child(4){--start:44%;--end:-9%;--zoom:1.65;opacity:.4}
+.sky .horizon svg{height:48%}
+.sky .horizon:after,#reviews .horizon:after,footer .horizon:after{
+ content:"";position:absolute;inset:0;
+ background:linear-gradient(95deg,#02132a9e 0%,#03163296 32%,transparent 66%)
 }
-#why{--base:linear-gradient(165deg,#fff 22%,#f0f7ff 72%,#dceaff)}
-#reviews,footer{
- --base:linear-gradient(118deg,#041633,#10295e 60%,#063359);
- --aura:var(--current) center 117% / 100% 49% no-repeat,
-        radial-gradient(ellipse 33% 92% at 70% 77%,#0088c6,transparent),
-        radial-gradient(ellipse 30% 100% at 35% 5%,#4b53b6,transparent)
+.sky .horizon svg:first-child,#reviews .horizon svg:first-child,footer .horizon svg:first-child{
+ color:#a4edff;opacity:.28
 }
-#reviews:after,footer:after{opacity:.34}
-#faq{
- --base:linear-gradient(90deg,#e9f5ff,#fff 34% 66%,#eef2ff);
- --aura:radial-gradient(ellipse 23% 70% at 18% 30%,#60dfff54,transparent),
-        radial-gradient(ellipse 24% 60% at 80% 86%,#9aabff55,transparent)
+.sky .horizon svg:nth-child(2){color:#367ec3;opacity:.5}
+.sky .horizon svg:nth-child(3),#reviews .horizon svg:nth-child(3){opacity:.62}
+.sky .horizon svg:last-child,#reviews .horizon svg:last-child,footer .horizon svg:last-child{opacity:.94}
+.sky .waves{opacity:.09}
+#reviews .horizon svg{height:72%}
+#about .horizon,#why .horizon,#faq .horizon{opacity:.52}
+footer .horizon svg{height:70%}
+@media(max-width:760px){
+ .horizon svg{height:min(42%,52vw)}
+ .sky .horizon svg{height:42%}
+ #reviews .horizon svg{height:44%}
+ .horizon:before{opacity:.7}
+ .sky .horizon:after,#reviews .horizon:after,footer .horizon:after{
+  background:linear-gradient(180deg,#04163355 0%,#04163377 48%,transparent 83%)
+ }
 }
-footer{--base:linear-gradient(118deg,#030e22,#062c4e)}
-footer:after{opacity:.22;background-size:100% 62%,auto,auto}
-/* A low arc of light passes across the edge of each section, behind its content. */
-@keyframes breeze{
- from{transform:translateX(-76%) scaleY(.65);opacity:0}
- 24%{opacity:.8}
- 50%{transform:translateX(0) scaleY(1);opacity:1}
- 82%{opacity:.8}
- to{transform:translateX(76%) scaleY(.65);opacity:0}
+@keyframes travel{
+ from{transform:translateY(var(--start)) scale(1)}
+ to{transform:translateY(var(--end)) scale(var(--zoom))}
 }
-@keyframes drift-light{from{transform:translateX(-13%)}to{transform:translateX(13%)}}
 @media(prefers-reduced-motion:no-preference){
- .sky,section,#about,#reviews,footer{
-  background:var(--base);
-  --glow:#43cafa46;--crest:#26adf484
- }
- #services,#why{
-  background:radial-gradient(circle,#377cc014 1px,transparent 1.2px) center / 21px 21px,var(--base)
- }
- .sky,#reviews,footer{--glow:#0ddfff56;--crest:#80faffaa}
- .sky:before,section:before,footer:before{
-  width:118vw;top:auto;height:clamp(80px,14vw,185px);
-  transform-origin:bottom;transform:translateX(calc(var(--drift,0%) * 5.85));
-  background:
-   radial-gradient(ellipse 52% 122% at 50% 154%,transparent 74%,var(--crest) 74.6%,transparent 75.3%),
-   radial-gradient(ellipse 52% 128% at 50% 154%,transparent 75%,var(--glow) 75.6%,transparent 76.3%),
-   radial-gradient(ellipse 47% 83% at 50% 110%,var(--glow),transparent);
-  mask-image:linear-gradient(90deg,transparent 12%,black 42% 58%,transparent 88%)
- }
- #about:before,#faq:before,footer:before{top:0;bottom:auto;scale:1 -1;transform-origin:center}
- #reviews:before{height:80px}
  .questions details[open] p{animation:arrive .32s ease-out backwards}
  .reasons article{transition:transform .35s ease}
  .reasons article:hover{transform:translateY(-4px)}
  .questions summary:after{transition:rotate .3s ease}
  .questions details[open] summary:after{content:'+';rotate:135deg}
- .sky:after,section:after,footer:after{transform:translateX(var(--drift,0%))}
+ .horizon:before{--start:22%;--end:-12%;--zoom:1.32}
+ .horizon svg,.horizon:before{
+  transform:translateY(calc(var(--start) + (var(--end) - var(--start)) * var(--progress,.5)))
+            scale(calc(1 + (var(--zoom) - 1) * var(--progress,.5)))
+ }
  @supports (animation-timeline:view()){
   .sky,section,footer{view-timeline:--band block}
-  .sky:before,section:before,footer:before{
-   animation:breeze linear both;animation-timeline:--band
+  .horizon svg,.horizon:before{
+   animation:travel linear both;
+   animation-timeline:--band
   }
-  #services:before,#why:before,footer:before{animation-direction:reverse}
-  .sky:after,section:after,footer:after{
-   animation:drift-light linear both;
-   animation-timeline:view()
-  }
-  #about:after,#reviews:after,#faq:after{animation-direction:reverse}
  }
 }
 @keyframes arrive{
