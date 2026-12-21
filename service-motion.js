@@ -93,7 +93,7 @@ function drawService(c,id,t,sheet){
  function louver(x,y,width,height,angle){
   c.save();c.translate(x,y);c.rotate(angle);
   c.fillStyle='#6a7276';c.fillRect(0,0,width,height);
-  const opening=.84+.16*cos(t*1.55);
+  const opening=.76+.24*cos(t*1.55);
   c.scale(1,opening);c.filter='blur(1.3px)';
   c.beginPath();c.rect(0,0,width,height);c.clip();
   c.rotate(-angle);c.translate(-x,-y);c.drawImage(photo,0,0);
@@ -121,7 +121,7 @@ function drawService(c,id,t,sheet){
   }
   case 2:if(!renderParts(c,id,t))condenser();break;
   case 3:
-   louver(227,143,216,8,-.091);
+   louver(227,143,216,12,-.091);
    if(t%5.4>2.15){
     // Reuse the original LCD segments, including their surface reflections.
     patch(201,345,49,87,-46,0)
@@ -132,7 +132,7 @@ function drawService(c,id,t,sheet){
    if(renderParts(c,id,t))break;
    water(218,239,1.05,.18,1.05);water(189,215,1.73,.95,.72);break;
   case 5:{
-   const pull=10*(1-cos(t*1.54));
+   const pull=7*(1-cos(t*1.54));
    const panel='M31 113 L398 156 L501 387 L361 419 L121 447 Z';
    mask(panel,()=>c.drawImage(photo,-4,-12));
    c.save();c.translate(.28*pull,pull);
@@ -140,12 +140,14 @@ function drawService(c,id,t,sheet){
    mask(panel,()=>c.drawImage(photo,0,0));mask(glove,()=>c.drawImage(photo,0,0));c.restore();break
   }
   case 6:{
-   const rattle=sin(t*53)*(.45+2.3*Math.pow(sin(t*2.6),4));
+   louver(86,119,332,10,0);
+   const rattle=sin(t*53)*(.45+1.65*Math.pow(sin(t*2.6),4));
    mask('M70 100 L432 100 L427 135 L338 135 Q273 116 213 135 L78 135 Z',()=>c.drawImage(photo,0,rattle));
    break
   }
   case 7:remote();break;
   case 8:{
+   louver(0,421,412,17,0);
    const dark=pulse(t%2.32,.85,1.31,.13);
    c.globalAlpha=dark*.97;
    const cover=c.createLinearGradient(0,159,0,262);
@@ -170,10 +172,15 @@ function drawService(c,id,t,sheet){
    light(285+100*sin(t*1.1),236,96,.17);break
   }
   case 11:{
-   const theta=.15*sin(t*1.5)-.036*sin(t*3.4);
+   const theta=.055*sin(t*1.5)-.016*sin(t*3.4);
+   // Pivot the inspection torch around the technician's grip.
+   mask('M298 252L352 231L370 267L326 285Z',()=>patch(290,226,86,68,2,-32));
+   c.save();pivot(292,278,theta);
+   mask('M283 261L338 228Q346 225 354 239L359 259L295 289Z',()=>c.drawImage(photo,0,0));
+   c.restore();
    mask('M353 150 L495 128 L495 261 L359 280 Z',()=>{
-    light(413+32*cos(t*1.5),218+theta*208,76,.69);
-    light(413+32*cos(t*1.5),218+theta*208,28,.41)
+    light(413+11*cos(t*1.5),218+theta*160,76,.69);
+    light(413+11*cos(t*1.5),218+theta*160,28,.41)
    });break
   }
  }

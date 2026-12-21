@@ -14,6 +14,9 @@ const repairs=Array.from(serviceList.children,li=>[li.querySelector('b').textCon
 const item=$('#item'),modal=$('dialog');
 const form=$('form'), fields=form.elements;
 function updateProblem(){
+ const selected=repairs[item.selectedIndex-1];
+ $('#selected-title').textContent=selected?.[0]||'';
+ $('#selected-summary').textContent=selected?.[1]||'';
  const other=item.value==='Other AC problem';
  $('#extra').hidden=!other;
  fields.description.disabled=!other;
@@ -21,18 +24,32 @@ function updateProblem(){
 }
 item.onchange=updateProblem;
 function enquire(problem){
+ stopHover();
  item.value=problem;
  updateProblem();
  modal.showModal();
  schedule();
  modal.scrollTop=0;
 }
-repairs.forEach(([title,summary],n)=>{
+repairs.forEach(([title],n)=>{
  item.add(new Option(title));
  const card=document.createElement('button');
  card.className=n<6?'card':'card faults';
- card.innerHTML='<div><b>'+title+'</b><small>'+summary+'</small><i data-icon="arrow"></i></div><div class="service-photo" aria-hidden="true" style="--x:'+n%3*50+'%;--y:'+Math.floor(n%6/3)*100+'%"></div>';
- card.onclick=()=>{if(!swiped){if(n===index)enquire(title);else selectService(n)}};
+ card.type='button';
+ card.setAttribute('aria-haspopup','dialog');
+ const scene=document.createElement('span');
+ scene.className='service-photo';
+ scene.setAttribute('aria-hidden','true');
+ scene.style.setProperty('--x',(n%3)*50+'%');
+ scene.style.setProperty('--y',Math.floor(n%6/3)*100+'%');
+ const caption=document.createElement('b');
+ caption.textContent=title;
+ card.append(scene,caption);
+ card.onclick=event=>{
+  if(swiped&&event.detail)return;
+  if(n!==index)selectService(n);
+  enquire(title);
+ };
  $('.slides').append(card)
 });
 document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[el.dataset.icon]+'"/></svg>');
@@ -41,7 +58,7 @@ const motion=matchMedia('(prefers-reduced-motion: reduce)');
 const film=document.createElement('canvas');
 film.width=film.height=512;
 const context=film.getContext('2d');
-let index=1,hover=false,visible=false,swiped=false,drag=null;
+let index=1,visible=false,swiped=false,drag=null,hoverDirection=0;
 let timer,animation,start,previousFrame=0;
 serviceList.remove();track.hidden=false;
 const sheets=[0,6].map(i=>{
@@ -52,14 +69,19 @@ const sheets=[0,6].map(i=>{
  return image
 });
 const count=cards.length;
+const steps=repairs.map(([title],n)=>{
+ const step=document.createElement('button');
+ step.type='button';
+ step.setAttribute('aria-label','Show '+title);
+ step.onclick=()=>{stopHover();selectService(n)};
+ $('.steps').append(step);
+ return step;
+});
 function schedule(){
- clearTimeout(timer);
  cancelAnimationFrame(animation);
- if(motion.matches||!visible||modal.open)return;
+ if(motion.matches||!visible||modal.open||document.hidden)return;
  animation=requestAnimationFrame(draw);
- if(!hover&&!$('#services :focus-visible')){
-  timer=setTimeout(()=>selectService(index+1),5800)
- }
+
 }
 function draw(now){
  if(now-previousFrame<30){animation=requestAnimationFrame(draw);return}
@@ -71,14 +93,17 @@ function draw(now){
 }
 function selectService(next){
  index=(next+count)%count;
- const moveFocus=track.contains(document.activeElement);
+ const moveFocus=track.contains(document.activeElement)&&!modal.open&&!hoverDirection;
  cards.forEach((card,i)=>{
   const d=(i-index+count*1.5)%count-count/2;
   card.style.setProperty('--offset',Math.max(-2,Math.min(2,d)));
   card.classList.toggle('current',!d);
-  card.tabIndex=d?-1:0;
+  card.classList.toggle('adjacent',Math.abs(d)===2);
+  steps[i].setAttribute('aria-pressed',String(!d));
+  card.tabIndex=Math.abs(d)<=1?0:-1;
+  card.inert=Math.abs(d)>1;
   card.setAttribute('aria-hidden',Math.abs(d)>1);
-  card.setAttribute('aria-label',(d?'Show ':'Book a repair — ')+repairs[i][0]);
+  card.setAttribute('aria-label','Book a repair — '+repairs[i][0]);
  });
  if(moveFocus)cards[index].focus({preventScroll:true});
  $('#position').textContent=(index+1)+' / '+count;
@@ -88,70 +113,74 @@ function selectService(next){
  start=performance.now();
  schedule()
 }
-$('#prev').onclick=()=>selectService(index-1);
-$('#next').onclick=()=>selectService(index+1);
+// One step per dwell interval. The centre stays still so a repair can be selected.
+function stopHover(){
+ clearTimeout(timer);
+ hoverDirection=0;
+}
+function hoverStep(){
+ if(!hoverDirection||!visible||drag||modal.open||document.hidden)return stopHover();
+ selectService(index+hoverDirection);
+ if(!motion.matches)timer=setTimeout(hoverStep,1850)
+}
+function followMouse(e){
+ if(e.pointerType!=='mouse'||drag||modal.open||e.buttons)return;
+ const rect=track.getBoundingClientRect();
+ const x=e.clientX-rect.left-rect.width/2;
+ const direction=Math.abs(x)>cards[index].offsetWidth*.54?Math.sign(x):0;
+ if(direction===hoverDirection)return;
+ stopHover();
+ hoverDirection=direction;
+ if(direction)timer=setTimeout(hoverStep,700);
+}
+track.addEventListener('pointerenter',followMouse);
+track.addEventListener('pointerleave',stopHover);
+window.addEventListener('blur',stopHover);
+window.addEventListener('scroll',stopHover,{passive:true});
 $('#services').onkeydown=e=>{
- if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
-  e.preventDefault();selectService(index+(e.key==='ArrowRight'?1:-1))
- }
+ stopHover();
+ if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+ e.preventDefault();
+ selectService(index+(e.key==='ArrowRight'?1:-1));
+ if(e.target.closest('.steps'))steps[index].focus({preventScroll:true})
 };
 track.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0)return;
+ stopHover();
  swiped=false;
- if(!e.isPrimary)return;
- drag=[e.clientX,e.clientY];
- clearTimeout(timer);
+ drag={id:e.pointerId,x:e.clientX,y:e.clientY,time:performance.now(),width:cards[index].offsetWidth};
  e.target.closest('.card')?.setPointerCapture(e.pointerId)
 };
-track.onpointerup=e=>{
- if(!drag)return;
- const dx=e.clientX-drag[0],dy=e.clientY-drag[1];drag=null;
- if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)){
-  swiped=true;selectService(index-Math.sign(dx));setTimeout(()=>swiped=false,300)
- }else schedule()
+track.onpointermove=e=>{
+ if(!drag)return followMouse(e);
+ if(e.pointerId!==drag.id)return;
+ const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+ if(!swiped&&(Math.abs(dx)<8||Math.abs(dx)<Math.abs(dy)))return;
+ swiped=true;
+ track.classList.add('dragging');
+ const amount=Math.max(-1,Math.min(1,dx/drag.width));
+ track.style.setProperty('--drag',amount);
 };
-track.onpointercancel=()=>{drag=null;schedule()};
-track.onmouseenter=()=>{if(matchMedia('(hover:hover)').matches){hover=true;schedule()}};
-track.onmouseleave=()=>{hover=false;schedule()};
-$('#services').onfocusin=()=>schedule();
-$('#services').onfocusout=()=>setTimeout(schedule,0);
+function finishDrag(e){
+ if(!drag||e.pointerId!==drag.id)return;
+ const dx=e.clientX-drag.x;
+ const threshold=performance.now()-drag.time<300?24:drag.width*.23;
+ const advance=e.type==='pointerup'&&swiped&&Math.abs(dx)>threshold;
+ track.classList.remove('dragging');
+ track.style.removeProperty('--drag');
+ drag=null;
+ if(advance)selectService(index-Math.sign(dx));
+}
+track.onpointerup=track.onpointercancel=finishDrag;
 modal.addEventListener('close',schedule);
-motion.onchange=()=>{context.clearRect(0,0,512,512);schedule()};
-new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()}).observe(track);
+document.addEventListener('visibilitychange',()=>{stopHover();schedule()});
+motion.onchange=()=>{stopHover();context.clearRect(0,0,512,512);schedule()};
+new IntersectionObserver(([entry])=>{
+ visible=entry.isIntersecting;
+ if(!visible)stopHover();
+ schedule()
+}).observe(track);
 selectService(index);
-// Each section has four soft colour layers. Only the background follows the scroll.
-const bands=[...document.querySelectorAll('.sky,section,footer')];
-for(const band of bands){
- const backdrop=document.createElement('div');
- backdrop.className='parallax';
- backdrop.setAttribute('aria-hidden','true');
- for(let i=0;i<4;i++)backdrop.append(document.createElement('div'));
- band.prepend(backdrop);
-}
-
-// Older browsers use the same normalised position as CSS view timelines.
-if(!CSS.supports('animation-timeline: view()')){
- let pending=false;
- function paintBackgrounds(){
-  pending=false;
-  if(motion.matches)return;
-  const height=innerHeight;
-  const bounds=bands.map(node=>node.getBoundingClientRect());
-  bounds.forEach(({top,bottom,height:size},i)=>{
-   if(bottom<0||top>height)return;
-   const progress=(height-top)/(height+size);
-   bands[i].style.setProperty('--progress',progress.toFixed(4));
-  });
- }
- function queueBackgrounds(){
-  if(pending||motion.matches)return;
-  pending=true;
-  requestAnimationFrame(paintBackgrounds);
- }
- window.addEventListener('scroll',queueBackgrounds,{passive:true});
- window.addEventListener('resize',queueBackgrounds);
- motion.addEventListener('change',queueBackgrounds);
- queueBackgrounds();
-}
 $('#close').onclick=()=>modal.close();
 function validate(field){
  const value=field.value.trim();
@@ -178,12 +207,25 @@ form.onsubmit=e=>{
  window.open('https://wa.me/919930781174?text='+encodeURIComponent(lines.join('\n')),'_blank','noopener');
 };
 $('.menu').onclick=()=>$('.menu').setAttribute('aria-expanded',$('nav').classList.toggle('open'));
-$('nav').onclick=()=>{if($('nav').classList.contains('open'))$('.menu').click()};
-let temperature=18,blowing=true;
+const closeMenu=()=>{if($('nav').classList.contains('open'))$('.menu').click()};
+matchMedia('(max-width:850px)').addEventListener('change',closeMenu);
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&$('nav').classList.contains('open')){closeMenu();$('.menu').focus()}
+});
+document.addEventListener('click',event=>{if(!event.target.closest('header'))closeMenu()});
+$('nav').onclick=closeMenu;
+let temperature=20,blowing=true;
+// Segments clockwise from the top, then the centre bar of each LED digit.
+const segments=['M2 1h8','M11 2v6','M11 11v6','M2 18h8','M1 11v6','M1 2v6','M2 9.5h8'];
+const digits=['012345','12','01643','01623','5612','05623','056432','012','0123456','015623'];
+const displayDigits=document.querySelectorAll('.display path');
 function adjust(delta){
  temperature=Math.max(16,Math.min(30,temperature+delta));
  $('output').textContent=temperature+'°C';
- $('.fallback span').textContent=temperature+'°';
+ displayDigits.forEach((path,i)=>{
+  const lit=digits[String(temperature)[i]];
+  path.setAttribute('d',Array.from(lit,part=>segments[part]).join(' '));
+ });
  $('#down').disabled=temperature===16;$('#up').disabled=temperature===30;
 }
 $('#down').onclick=()=>adjust(-1);
@@ -193,5 +235,3 @@ $('#fan').onclick=()=>{
  $('#fan').setAttribute('aria-pressed',blowing);
  $('.demo').classList.toggle('off',!blowing)
 };
-$('.waves').innerHTML=Array.from({length:32},(_,i)=>
- '<path d="M-20 '+(248+i*4)+' C380 '+(415-i*4)+' 645 '+(170+i*8)+' 940 '+(240+i*2)+' S1310 '+(170-i*5)+' 1470 '+(25+i*6)+'"/>').join('');

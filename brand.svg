@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="177 341 745 346" role="img" aria-labelledby="brandName">
+<title id="brandName">The Cool Hub</title>
+<defs>
+ <linearGradient id="ice" gradientUnits="userSpaceOnUse" x1="157" y1="383" x2="327" y2="600">
+  <stop stop-color="#00baff"/><stop offset=".48" stop-color="#008ad9"/><stop offset=".94" stop-color="#003479"/>
+ </linearGradient>
+ <linearGradient id="swoop" gradientUnits="userSpaceOnUse" x1="174" y1="603" x2="331" y2="544">
+  <stop stop-color="#051548"/><stop offset=".57" stop-color="#00387c"/><stop offset="1" stop-color="#00a4ce"/>
+ </linearGradient>
+ <linearGradient id="blue" x1=".15" y1=".85" x2="1" y2="0">
+  <stop stop-color="#002574"/><stop offset="1" stop-color="#0051e5"/>
+ </linearGradient>
+ <linearGradient id="heat" x1=".15" y1="1" x2="1" y2=".1">
+  <stop stop-color="#ff4500"/><stop offset="1" stop-color="#ff9100"/>
+ </linearGradient>
+ <linearGradient id="type"><stop stop-color="#081e42"/><stop offset=".26" stop-color="#082452"/><stop offset=".6" stop-color="#0057c6"/><stop offset="1" stop-color="#00accf"/></linearGradient>
+</defs>
+<g transform="translate(423 514) scale(.75) translate(-423 -514)">
+<path fill="none" stroke="url(#ice)" stroke-width="11.4" stroke-linecap="round" stroke-linejoin="round" d="M264.5 351V447 M242 365L264.5 386 287 365 M237 397L264.5 422 291 397
+ M185 372L234 458 M172 395L203 403 211 373 M185 425L221 434 231 399
+ M127 430L210 478 M128 456L158 448 151 418 M155 476L191 466 181 430
+ M106 508H205 M120 486L142 508 120 531 M152 482L178 508 152 534
+ M127 588L211 539 M128 561L158 570 151 600 M155 541L190 551 181 587"/>
+<path fill="url(#blue)" d="M329 358C389 390 389 458 350 501Q388 421 329 358M378 388Q426 406 423 452V486Q424 574 333 607C288 625 251 636 233 671Q243 624 310 595C372 569 403 537 403 473Q381 551 278 582L264 563C371 536 420 456 378 388"/>
+<path fill="url(#ice)" fill-rule="evenodd" d="M244 440Q264 428 285 440L314 457Q334 468 334 490V528Q334 549 314 561L285 578Q264 590 244 578L215 561Q195 550 195 528V490Q195 468 215 457ZM254 457L225 474Q215 480 215 491V527Q215 538 225 544L254 560Q264 565 275 560L304 544Q314 538 314 527V491Q314 480 304 474L275 457Q264 451 254 457Z"/>
+<path fill="url(#swoop)" d="M175 645Q187 587 266 562L304 542Q314 536 314 525L334 510V527Q334 550 314 561L283 579C240 597 203 613 198 658Z"/>
+<path fill="url(#heat)" d="M283 683Q288 647 338 626C380 608 407 587 423 547V575Q423 602 398 617Z"/>
+</g>
+<g fill="url(#type)" fill-rule="evenodd">
+<path d="M459 429H522V443H499V502H482V443H459Z
+M529 425H545V452C559 438 585 447 585 469V502H569V472C569 454 545 456 545 473V502H529Z
+M654 479H611C614 491 631 494 641 484L650 494C633 512 595 503 595 474C595 435 659 435 654 479ZM611 469H639C636 454 614 454 611 469Z
+M758 441L747 452C733 435 706 443 706 466C706 488 732 497 747 480L758 490C737 516 689 503 689 466C689 428 735 416 758 441Z
+M823 474A30.4 28.7 0 1 0 762.2 474A30.4 28.7 0 1 0 823 474ZM807 474A14.4 15.4 0 1 1 778.2 474A14.4 15.4 0 1 1 807 474Z
+M890 474A30.4 28.7 0 1 0 829.2 474A30.4 28.7 0 1 0 890 474ZM874 474A14.4 15.4 0 1 1 845.2 474A14.4 15.4 0 1 1 874 474Z
+M900 425H916V502H900Z"/>
+<path d="M588 533H605V562H636V533H653V606H636V576H605V606H588Z
+M668 550H684V580C684 598 708 597 708 579V550H724V606H709V600C694 613 668 606 668 584Z
+M739 529H755V556C768 542 799 550 799 578C799 606 769 614 754 600V606H739ZM783 578A14.4 15.5 0 1 0 754.2 578A14.4 15.5 0 1 0 783 578Z"/>
+</g>
+</svg>

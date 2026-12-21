@@ -9,50 +9,81 @@ try{
 }catch(e){
  renderer=null;
 }
-renderer?.setPixelRatio(Math.min(2,devicePixelRatio));
 if(renderer)host.append(renderer.domElement);
 const time={value:0},power={value:1};
 const studio=new T.Scene(),front=new T.OrthographicCamera(-.5,.5,.5,-.5,.1,20);
 front.position.z=5;
-const ratio={value:1},swing={value:0};
-// Project the photographed blade from two fixed pivots. The corners on
-// the near end travel farther than the rear ones due to perspective.
-const blade=host.querySelector('.vane');
-blade.style.backgroundImage='url("'+host.querySelector('img').src+'")';
-const pivotL=new T.Vector2(133,761),pivotR=new T.Vector2(1523,699);
-const tipL=new T.Vector2(67,834),tipR=new T.Vector2(1488,788);
-const referenceL=new T.Vector2(94,683),referenceR=new T.Vector2(1515,587);
-const referenceAngle=-2.17;
-function hinge(pivot,tip,ref){
- const a=tip.clone().sub(pivot);
- const b=ref.clone().sub(pivot).addScaledVector(a,-Math.cos(referenceAngle)).divideScalar(Math.sin(referenceAngle));
- return theta=>pivot.clone().addScaledVector(a,Math.cos(theta)).addScaledVector(b,Math.sin(theta))
+const swing={value:0};
+// Shared by the moulded blade, its contact shadow and the air stream.
+// Project a curved 37 px chord around the photographed hinge. The right
+// end is nearer the camera and projects a little larger than the left.
+const profile=`
+ uniform float swing;
+ vec3 bladePoint(float u, float v){
+  vec2 pivot=mix(vec2(887.,262.),vec2(1301.,230.),u);
+  float a=radians(26.+31.*swing);
+  float depth=v*mix(37.,39.,u);
+  float camber=3.6*v*(1.-v);
+  float z=depth*cos(a)-camber*sin(a);
+  float y=depth*sin(a)+camber*cos(a);
+  vec2 p=pivot+vec2(mix(-.392,-.19,u)*z, y+.035*z);
+  return vec3(p.x/1774.-.5,.5-p.y/887.,z/1774.);
+ }
+`;
+// A soft shadow covers the fixed edge of the open vent in the source photo.
+// The small change in depth at the front lip catches light from the window.
+function vaneSurface(shadow){
+ const material=new T.ShaderMaterial({
+  uniforms:{swing},side:T.DoubleSide,transparent:true,depthWrite:false,
+  vertexShader:profile+`
+   varying vec2 st;
+   void main(){
+    st=uv;
+    float u=uv.x,v=uv.y;
+    vec3 p=bladePoint(u,v);
+    ${shadow?`
+    // Cast the end shadow onto the fixed left cheek as the blade pivots away.
+    float endShade=min(1.,v*2.55)*(3.+9.*swing);
+    p.x-=endShade*(1.-smoothstep(.0,.12,u))/1774.;
+    p.y-=v*(4.+5.*swing)/887.;
+    `:`
+    float bevel=smoothstep(.93,1.,v);
+    p.y-=bevel*1.2/887.;
+    p.z+=bevel*.001;
+    `}
+    gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+   }`,
+  fragmentShader:`
+   uniform float swing;
+   varying vec2 st;
+   void main(){
+    float u=st.x,v=st.y;
+    float edge=min(u,1.-u);
+    ${shadow?`
+    float fade=1.-smoothstep(.53,1.,v);
+    gl_FragColor=vec4(.16,.13,.11,.75*fade*smoothstep(0.,.009,edge));
+    `:`
+    float light=.97-.12*u-.10*swing;
+    light-=.28*pow(1.-v,3.)+.14*(1.-smoothstep(.0,.018,edge));
+    light+=.08*smoothstep(.4,.91,v);
+    light+=.095*exp(-pow(abs(v-.9)*26.,2.));
+    light-=.31*smoothstep(.935,.995,v);
+    vec3 ivory=mix(vec3(1.,.956,.90),vec3(.95,.92,.875),swing*.48);
+    gl_FragColor=vec4(ivory*light,1.);
+    `}
+   }`
+ });
+ material.forceSinglePass=true;
+ const surface=new T.Mesh(new T.PlaneGeometry(1,1,24,40),material);
+ surface.frustumCulled=false;
+ surface.renderOrder=shadow?1:2;
+ studio.add(surface);
 }
-const leftEnd=hinge(pivotL,tipL,referenceL),rightEnd=hinge(pivotR,tipR,referenceR);
-// Planar perspective map from the unit square to a projected quadrilateral.
-function projection(a,b,c,d){
- const m=new T.Matrix3().set(a.x,b.x,d.x,a.y,b.y,d.y,1,1,1);
- const k=new T.Vector3(c.x,c.y,1).applyMatrix3(m.clone().invert());
- return m.multiply(new T.Matrix3().set(k.x,0,0,0,k.y,0,0,0,k.z))
-}
-const source=projection(pivotL,pivotR,tipR,tipL).invert();
-let scale=1;
-function swingFlap(theta){
- const l=leftEnd(theta),r=rightEnd(theta);
- const a=projection(pivotL,pivotR,r,l).multiply(source).elements;
- const w=1/a[8];
- const matrix=new T.Matrix4().set(
-  a[0]*w,a[3]*w,0,a[6]*w*scale,
-  a[1]*w,a[4]*w,0,a[7]*w*scale,
-  0,0,1,0,
-  a[2]*w/scale,a[5]*w/scale,0,1
- );
- blade.style.transform='matrix3d('+matrix.elements.join(',')+')';
- blade.style.filter='brightness('+(1-.15*Math.sin(theta))+')';
-}
+vaneSurface(true);
+vaneSurface(false);
 for(let layer=0;layer<3;layer++){
  const mist=new T.ShaderMaterial({
-  uniforms:{time,power,ratio,swing,layer:{value:layer}},transparent:true,depthWrite:false,
+  uniforms:{time,power,swing,layer:{value:layer}},transparent:true,depthWrite:false,
   fragmentShader:`
    varying vec2 st;
    uniform float time,layer,power;
@@ -69,25 +100,31 @@ for(let layer=0;layer<3;layer++){
    }
    void main(){
     float t=st.y;
-    float u=st.x+.009*t*sin(t*11.-time*1.8+layer*3.);
-    vec2 q=vec2(20.*u+12.*layer,2.7*t-time*1.2);
-    float density=.54*noise(q)+.3*noise(q*2.3)+.16*noise(q*5.);
-    float edge=smoothstep(0.,.14,st.x)*smoothstep(0.,.14,1.-st.x);
-    float fade=edge*smoothstep(.0,.095,t)*(1.-smoothstep(.14,.96,t));
-    vec3 tint=mix(vec3(.21,.74,1.),vec3(.52,.95,1.),smoothstep(.27,.68,density));
-    gl_FragColor=vec4(tint,power*fade*(.028+.38*density*density));
+    float u=st.x+.012*t*sin(t*10.-time*1.5+layer*2.);
+    vec2 q=vec2(15.*u+14.*layer,2.2*t-time*.84);
+    float density=.58*noise(q)+.3*noise(q*2.)+.12*noise(q*4.);
+    float edge=smoothstep(0.,.095,st.x)*smoothstep(0.,.095,1.-st.x);
+    float fade=edge*smoothstep(0.,.072,t)*(1.-smoothstep(.33,1.,t));
+    // Fine highlights follow the same widening paths as the diffuse cool air.
+    float phase=u*54.+.42*sin(t*6.-time*1.65+layer*2.+u*15.);
+    float strand=pow(.5+.5*cos(phase),65.)*smoothstep(.32,.75,density);
+    vec3 tint=mix(vec3(.23,.77,1.),vec3(.91,1.,1.),smoothstep(.26,.76,density+strand*.4));
+    gl_FragColor=vec4(tint,power*fade*(.024+.3*density*density+.105*strand));
    }`,
-  vertexShader:`
-   uniform float time,layer,ratio,swing;
+  vertexShader:profile+`
+   uniform float time,layer;
    varying vec2 st;
    void main(){
     st=uv;
     float u=uv.x,t=uv.y;
-    float x=-.373+.68*u;
-    float y=.41-ratio*(.386-.024*u+.016*swing);
-    float curl=.012*sin(12.*u+6.*t-time*1.4+layer);
-    x+=t*((u-.62)*.23-.12+.08*swing+curl)-t*t*.19;
-    y-=t*(.44+.03*layer+.045*swing)+curl*t;
+    // The initial width and slope match the opening, then the stream fans
+    // out towards the window, sofa and lamp in the foreground.
+    float side=u-.5;
+    float curl=.022*sin(9.*u+5.*t-time*1.28+layer);
+    vec3 lip=bladePoint(u,1.);
+    float x=lip.x,y=lip.y;
+    x+=t*(side*(.69+.11*layer+.68*t)-.17-.14*t+.045*swing+curl);
+    y-=t*(.80+.096*layer+.046*swing-.98*side*side+curl);
     gl_Position=projectionMatrix*modelViewMatrix*vec4(x,y,t*.8+layer*.12,1.);
    }`
  });
@@ -99,11 +136,18 @@ renderer?.domElement.addEventListener('webglcontextlost',event=>{
 });
 renderer?.domElement.addEventListener('webglcontextrestored',()=>{dirty=true});
 let last=0,shown='',visible=true,started,dirty=true,progress=1;
+let rampStart=0,rampFrom=1;
+// Use elapsed time so the vent settles even on devices rendering only a few frames a second.
+$('#fan').addEventListener('click',()=>{
+ rampFrom=progress;
+ rampStart=performance.now();
+ dirty=true;
+});
 function resize(){
  const w=host.clientWidth,h=host.clientHeight;
  if(!w||!h)return;
- scale=host.getBoundingClientRect().width*.84/1774;
- renderer?.setSize(w,h,false);ratio.value=w/h;
+ renderer?.setPixelRatio(Math.min(2,devicePixelRatio,2048/w));
+ renderer?.setSize(w,h,false);
  dirty=true
 }
 new ResizeObserver(resize).observe(host);resize();
@@ -111,26 +155,27 @@ new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;dirty=true}).o
 const clamp=T.MathUtils.clamp;
 function frame(ms){
  requestAnimationFrame(frame);
- if(!visible||ms-last<15)return;
+ if(!visible||ms-last<24)return;
  const still=reduced.matches;
- const state=temperature+':'+blowing;
+ const state=temperature+':'+blowing+':'+still;
  if(!dirty&&shown===state&&(still||(!blowing&&progress===0)))return;
- const dt=Math.min(.1,(ms-last)*.001);last=ms;
+ last=ms;
  if(started===undefined)started=ms;
  const t=still?0:(ms-started)*.001;
  shown=state;
- progress=still?Number(blowing):clamp(progress+(blowing?1:-1)*dt*.81,0,1);
+ const elapsed=Math.max(0,ms-rampStart)*.001;
+ progress=still?Number(blowing):clamp(rampFrom+(blowing?1:-1)*elapsed*.81,0,1);
  power.value=T.MathUtils.smoothstep(progress,.46,1)*(1-(temperature-18)*.026);
  // Fan speed controls the swing amplitude, never the cooling vent opening.
  const running=T.MathUtils.smoothstep(progress,0,1);
- swing.value=still?0:Math.sin(t*.92)*running;
- swingFlap(.025-.095*running+.27*swing.value);
+ // A geared motor coasts into each reversal. A stopped fan leaves the vent open.
+ swing.value=still?0:(.5-.5*Math.cos(t*.82))*running;
  time.value=t;
  if(renderer&&!renderer.getContext().isContextLost()){
   renderer.render(studio,front);
   if(dirty)host.classList.add("ready")
  }
- if(dirty)host.classList.add("hinged");
+
  dirty=false
 }
 requestAnimationFrame(frame);

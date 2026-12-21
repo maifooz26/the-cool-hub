@@ -1,0 +1,14 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="88 340 348 348" role="img" aria-label="The Cool Hub">
+<defs>
+ <linearGradient id="cold" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#00c4ff"/><stop offset="1" stop-color="#004597"/></linearGradient>
+ <linearGradient id="wind"><stop stop-color="#02123e"/><stop offset="1" stop-color="#00a0d6"/></linearGradient>
+ <linearGradient id="heat"><stop stop-color="#ff4800"/><stop offset="1" stop-color="#ff9f00"/></linearGradient>
+</defs>
+<g stroke="url(#cold)" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M264 438V351M242 365l22 22 23-22M237 397l27 27 27-27M229 454l-44-82M172 395l30 8 10-30M181 425l39 9 11-34M202 471l-75-41M151 418l7 30-30 8M180 430l9 34-35 11M201 508h-95M120 486l22 22-22 23M152 481l26 27-26 27M202 544l-75 43M128 561l30 8-7 31M154 541l35 10-9 36"/>
+ <path stroke-width="20" d="M250 448q14-8 29 0l31 18q14 8 14 24v37q0 15-14 23l-31 18q-15 8-29 0l-31-18q-14-8-14-23v-37q0-16 14-24Z"/>
+</g>
+<path fill="#0046bd" d="M328 358Q415 415 350 501Q388 421 328 358M378 388Q424 409 423 444v36Q423 574 324 613Q253 636 233 670Q245 626 309 601Q404 564 403 472Q385 550 274 583L331 535Q425 475 378 388"/>
+<path fill="url(#wind)" d="M175 645Q185 590 258 562Q308 553 314 526L334 518Q337 557 300 573C243 596 204 612 198 658Z"/>
+<path fill="url(#heat)" d="M283 683Q288 648 331 628Q405 596 423 546Q427 596 395 617Z"/>
+</svg>
